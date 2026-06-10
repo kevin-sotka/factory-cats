@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FACTORY CATS</title>
+<style>
+  :root {
+    --candy-pink: #ff6fa5;
+    --candy-blue: #5ec8f2;
+    --candy-yellow: #ffd34d;
+    --candy-purple: #b48ce8;
+    --ink: #2a1a33;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #1a0f22; }
+  body { font-family: "Trebuchet MS", "Comic Sans MS", Verdana, sans-serif; user-select: none; }
+  canvas { display: block; }
+  .hidden { display: none !important; }
+
+  /* ---------- in-game HUD ---------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  #topbar {
+    position: absolute; top: 14px; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 22px;
+    font-weight: bold; letter-spacing: 1px;
+    color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.45);
+  }
+  #score { font-size: 26px; color: var(--candy-yellow); }
+  #wave  { font-size: 18px; }
+  #weapon {
+    font-size: 16px; padding: 6px 14px; border-radius: 999px;
+    background: rgba(0,0,0,.45); border: 2px solid var(--candy-pink);
+  }
+  #weapon.blue { border-color: var(--candy-blue); }
+  #healthwrap {
+    position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+    width: 320px; height: 22px; border-radius: 999px;
+    background: rgba(0,0,0,.5); border: 3px solid #fff;
+    overflow: hidden;
+  }
+  #healthbar {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #ff5f7a, #ff8fb0);
+    transition: width .15s ease-out;
+  }
+  #crosshair {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    font-size: 26px; color: #fff; text-shadow: 0 0 6px rgba(0,0,0,.8);
+  }
+  #banner {
+    position: absolute; top: 32%; left: 50%; transform: translate(-50%, -50%);
+    font-size: 52px; font-weight: bold; color: var(--candy-yellow);
+    text-shadow: 0 4px 0 var(--ink), 0 0 24px rgba(255,211,77,.5);
+    text-align: center; white-space: pre-line; letter-spacing: 2px;
+  }
+  #message {
+    position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
+    font-size: 22px; font-weight: bold; color: var(--candy-blue);
+    text-shadow: 0 2px 0 var(--ink);
+    background: rgba(0,0,0,.4); padding: 8px 20px; border-radius: 12px;
+    text-align: center;
+  }
+  #flash {
+    position: absolute; inset: 0; background: #ff2244;
+    opacity: 0; transition: opacity .35s ease-out; pointer-events: none;
+  }
+
+  /* ---------- full-screen overlays ---------- */
+  .screen {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; text-align: center; color: #fff;
+    background: radial-gradient(ellipse at center, rgba(42,26,51,.88), rgba(20,10,28,.96));
+  }
+  .screen h1 {
+    font-size: 64px; letter-spacing: 4px;
+    color: var(--candy-pink);
+    text-shadow: 0 5px 0 var(--ink), 0 0 30px rgba(255,111,165,.45);
+  }
+  .screen h2 { font-size: 38px; color: var(--candy-yellow); text-shadow: 0 3px 0 var(--ink); }
+  .screen p { font-size: 18px; max-width: 560px; line-height: 1.55; color: #e8dff2; }
+  .screen .controls {
+    font-size: 15px; color: #c9b8dd; background: rgba(0,0,0,.35);
+    padding: 12px 24px; border-radius: 14px; line-height: 1.8;
+  }
+  .screen button {
+    pointer-events: auto; cursor: pointer;
+    font-family: inherit; font-size: 24px; font-weight: bold; letter-spacing: 2px;
+    color: var(--ink); background: var(--candy-yellow);
+    border: none; border-radius: 999px; padding: 14px 46px;
+    box-shadow: 0 6px 0 #c79a1d;
+    transition: transform .08s, box-shadow .08s;
+  }
+  .screen button:hover { transform: translateY(2px); box-shadow: 0 4px 0 #c79a1d; }
+  .screen .small { font-size: 14px; color: #9d8bb5; }
+</style>
+</head>
+<body>
+
+<!-- in-game HUD -->
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div id="score">SCORE 0</div>
+    <div id="wave"></div>
+    <div id="weapon">RED NOODLE</div>
+  </div>
+  <div id="healthwrap"><div id="healthbar"></div></div>
+  <div id="crosshair">+</div>
+  <div id="banner" class="hidden"></div>
+  <div id="message" class="hidden"></div>
+  <div id="flash"></div>
+</div>
+
+<!-- main menu -->
+<div id="menu" class="screen">
+  <h1>FACTORY CATS</h1>
+  <p>Cats have overrun the candy factory! Arm your trusty pool noodle,
+     bop them on the head, and survive every wave. Somewhere on each floor
+     a legendary <b style="color:var(--candy-blue)">blue noodle</b> is hidden&hellip;</p>
+  <div class="controls">
+    <b>WASD / arrows</b> — move &nbsp;·&nbsp; <b>mouse</b> — look<br>
+    <b>left click</b> — swing / throw &nbsp;·&nbsp; <b>1 / 2 / Q</b> — switch noodle<br>
+    <b>Esc</b> — pause
+  </div>
+  <button id="start-btn">START</button>
+  <div class="small">click START to lock the mouse and play</div>
+</div>
+
+<!-- pause -->
+<div id="pause" class="screen hidden">
+  <h2>PAUSED</h2>
+  <button id="resume-btn">RESUME</button>
+  <div class="small">if resume doesn't grab the mouse, wait a second and click again</div>
+</div>
+
+<!-- game over -->
+<div id="lose" class="screen hidden">
+  <h1 style="color:#ff5f7a">SCRATCHED OUT</h1>
+  <h2 id="lose-score">SCORE 0</h2>
+  <p>The cats win this round. The factory floor is theirs&hellip; for now.</p>
+  <button id="lose-restart-btn">TRY AGAIN</button>
+</div>
+
+<!-- win -->
+<div id="win" class="screen hidden">
+  <h1>FACTORY SAVED!</h1>
+  <h2 id="win-score">SCORE 0</h2>
+  <p>Every last cat has been bopped, dizzied, and poofed.
+     The chocolate flows free once more. You are the Noodle Champion.</p>
+  <button id="win-restart-btn">PLAY AGAIN</button>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
