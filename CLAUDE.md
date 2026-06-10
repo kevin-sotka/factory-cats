@@ -54,7 +54,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 ## Current status
 
-v0.1 implemented — milestones 1–7 complete (full game: both levels, both noodles, Chonks, chocolate rivers, win/lose/transition screens). **Next: milestone 8 — deploy to GitHub Pages.**
+v0.1 **shipped** (2026-06-09) — all 8 milestones complete. Live at https://kevin-sotka.github.io/factory-cats/ (GitHub Pages, `main` / root). Browser-tested end-to-end: both levels, both noodles, Chonks, chocolate rivers, win/lose/restart, zero console errors. Remaining: a human feel-check of real pointer lock (automated browsers can't engage it), plus PRD §10 open questions (sound, mobile, high scores).
 
 ## Gotchas
 
